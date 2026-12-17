@@ -963,7 +963,7 @@ Cascaded shadow maps|Split the view into distance ranges. Give nearby shadows mo
 Virtual shadow maps|Split a very large shadow map into small pages. Render detailed pages where the camera needs them and reuse unchanged ones.|%pages
 Ray-traced shadows|Send a ray from the surface toward the light. If an object blocks it, the surface loses that light’s contribution.|^shadow
 PCF and PCSS|PCF softens shadows by averaging nearby depth comparisons. PCSS varies the softness with the distance between blocker and receiver.|^soft|soft shadows
-Shadow bias|A small depth offset prevents false self-shadows called acne. Too much offset makes the shadow detach, an effect called peter-panning.|^bias|acne peter-panning
+Shadow bias|A depth offset prevents shadow acne. Slope bias adds more where depth changes rapidly across the light’s shadow map. Too much detaches the shadow (peter-panning).|^bias|acne peter-panning slope bias
 Contact shadows|Fine shadows where objects nearly touch help them look anchored to the ground.|^contact
 Ambient occlusion|Creases receive less surrounding light. SSAO and GTAO estimate this from screen depth, while RTAO traces rays through the scene.|^ao|SSAO GTAO RTAO
 Specular occlusion|Nearby geometry blocks some reflection directions. A polished surface in a crevice should reflect less of the open sky.|^spec
