@@ -982,6 +982,7 @@ GTAO|Ground-truth ambient occlusion finds horizons in slices of the depth image.
 #Materials and surfaces
 BRDF|A bidirectional reflectance distribution function describes how much light arriving from one direction reflects toward a viewer in another.|^brdf
 GGX microfacets|A surface acts like many tiny mirrors. GGX describes how their angles vary, shaping the highlight and its long, soft edges.|*3 Smooth,4 Rough|microfacet model
+Specular highlights|The bright glint on a ball is a reflection of the light source. Move your head and the glint slides across the ball, even when the lamp and ball stay still.|*1 Look for the glint
 Energy compensation|Light can bounce between tiny surface facets before escaping. Accounting for those extra bounces keeps rough metals from looking too dark.|^scatter|multi-scatter
 Clear coat|A smooth transparent layer adds a sharp reflection over the material underneath, like lacquer over car paint.|*0 Matte base,2 Clear coat
 Sheen|Tiny fibers catch light at shallow angles, giving fabrics like velvet a soft glow around the edges.|*6 Velvet sheen
