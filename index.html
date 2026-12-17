@@ -1067,6 +1067,7 @@ Ripples|A drop sends rings across a pond. Animate their radius outward and reduc
 Flow maps|Two texture channels store the local direction and speed of flow. Sliding water detail along those vectors lets a stream split around a rock.|:flow
 #Camera
 Tone mapping|A curve fits a wide range of scene brightness into a display’s range. ACES and AgX handle bright highlights and color differently.|%tone|ACES AgX
+Filmic tone curve|The toe eases shadows toward black. A steeper middle keeps contrast in midtones, and the shoulder compresses bright highlights so clouds fade gently toward white.|~filmic Display brightness
 ACES|The Academy Color Encoding System manages color across production. Its output transform fits scene brightness and colors to a target display, such as an HDR TV.|camera Scene values,gear Output transform,pc Display|Academy Color Encoding System
 Exposure and eye adaptation|Exposure controls image brightness. Adjusting it over time mimics your eyes adapting as you step from sunlight into shade.|%exposure
 Color grading|Shift colors and contrast to set a mood. A lookup table, or LUT, stores the changes so you can apply them consistently.|%grade|colour grading LUT
@@ -2180,6 +2181,7 @@ function curve(key) {
     accel: (t) => t * t,
     brake: (t) => (1 - t) ** 3,
     ease: (t) => t * t * (3 - 2 * t),
+    filmic: (t) => 1 / (1 + Math.exp(-9 * (t - 0.5))),
     rumble: (t) => 0.5 + sin(t * 98) * (0.07 + 0.36 * Math.exp(-100 * (t - 0.68) ** 2)),
     pull: (t) => 0.11 + 0.89 * t ** 2,
     dead: (t) => Math.max(0, (t - 0.26) / 0.74),
@@ -2230,6 +2232,7 @@ function curve(key) {
       flow: "Skill",
       difficulty: "Progress",
       waves: "Distance",
+      filmic: "Scene brightness (stops)",
       pull: "Trigger travel",
       pitch: "Steps",
       flicker: "Frames",
@@ -2241,6 +2244,11 @@ function curve(key) {
     500,
     "right",
   );
+  if (k === "filmic") {
+    label("Toe", 298, 238, gold);
+    label("Midtones", 516, 152, gold);
+    label("Shoulder", 892, 181, gold);
+  }
   if (k === "dead") label("Ignored", 266, 193, gold);
   if (k === "flow") {
     label("Too hard", 322, 138, pink);
