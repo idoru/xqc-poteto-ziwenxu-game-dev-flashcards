@@ -1073,7 +1073,7 @@ Ghosting|Old image data lingers after an object moves, leaving a faint trail beh
 Disocclusion|A moving object reveals part of the background that was hidden in the previous frame. Those pixels need fresh information.|@reveal
 Motion vectors|Small arrows record how far each visible point moved between frames. They help match the new image with the old one.|@vectors
 Denoising|SVGF combines samples over time and estimates noise. An à-trous filter then smooths at increasing distances while protecting edges.|%noise|SVGF a-trous
-Specular aliasing|A highlight smaller than a pixel can flash on and off as the camera moves, making a shiny surface sparkle.|%glint
+Specular aliasing|A subpixel glint can blink as you move. One form of specular anti-aliasing raises roughness where surface directions vary within a pixel, spreading the glint to reduce flicker.|%glint|specular anti-aliasing
 Mipmapping|Store progressively smaller copies of a texture. Using a smaller copy at a distance reduces shimmer and unnecessary detail.|@mip|mip mapping
 Anisotropic filtering|Sample a texture along the direction it stretches in the view. Roads stay sharper as they recede toward the horizon.|@filter
 Temporal stability|A detail should keep a consistent brightness across frames. Rapid changes between light and dark look like flicker.|~flicker Brightness|flicker
