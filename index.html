@@ -1185,6 +1185,7 @@ State machines|States describe what plays now. Transition rules decide when to s
 Motion warping|Adjust a clip’s movement over a chosen interval to reach a target. The same vault can land on ledges at slightly different distances.|shoe Recorded vault,gear Adjust travel,flag Ledge target
 Additive animation|Store a change from a reference pose and layer it onto another animation. A breathing motion can lift the chest during both an idle and a walk.|=shoe Base walk,heart Add breathing,cat Combined pose
 Eye shading|A clear curved cornea bends the view of the iris and catches a bright reflection. Keeping that glint separate gives the eye a sense of depth.|:eye
+Facial animation|Animate facial joints or blend-shape weights over time. For a surprised reaction, widen the eyes first, lift the brows and let the jaw drop a few frames later.|eye Eyes widen,cat Brows lift,clock Jaw follows
 Retargeting|Map motion between skeletons with different proportions. Matching a hand’s destination as well as joint angles helps a shorter character reach a handle.|=cat Source pose,gear Map bones,shoe Match contacts|animation retargeting
 #VFX and physics
 Particle systems|An emitter spawns small elements with their own position, velocity and lifetime. Sparks can fly outward, fall under gravity and fade as they cool.|:sparks
