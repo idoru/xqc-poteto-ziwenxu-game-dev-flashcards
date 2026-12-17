@@ -923,6 +923,7 @@ Voxel GI|Divide space into small 3D cells called voxels. Store light in those ce
 Screen-space GI|Estimate bounced light from the color and depth already visible on screen. Objects outside the view can’t contribute directly to that estimate.|^ssgi|SSGI
 ReSTIR|Reuse promising light samples from nearby pixels and earlier frames to estimate direct or indirect lighting with fewer new samples.|^restir|DI GI reservoir resampling
 Importance sampling|Spend more samples on directions likely to contribute more light, then account for that preference when averaging.|^importance
+Many-light sampling|In a street full of lamps, sample likely contributors more often. Test each chosen lamp for shadows and weight its light by the inverse of its selection probability.|lamp Many lamps,search Select lights,eye Test visibility
 Next-event estimation|At a surface hit, explicitly sample a light and check the path to it. This helps find small lights that random bounces often miss.|^next
 Russian roulette|Randomly end some light paths. Give the surviving paths more weight so the average stays correct while tracing fewer bounces.|^roulette
 Light and reflection probes|Light probes store local illumination for shading. Reflection probes capture the surrounding view for shiny surfaces.|=sun Local light,camera Surroundings
