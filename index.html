@@ -1137,6 +1137,7 @@ Tree growth models|L-systems repeat branching instructions. Space colonization g
 Leaf litter|Scattered fallen leaves break up a bare ground texture and show where trees have shed foliage.|@litter
 Ground cover|Low plants, stones and litter break up repeating terrain textures. Thin the cover along a worn path and thicken it at the edges to show where people walk.|=leaf Thick verge,shoe Worn path,leaf Thick verge
 Terrain blending|Fade an object’s base into the surrounding ground using shared colors and textures. A rock then looks embedded in the soil.|@terrain|objects into ground
+Landscape layers|Paint a weight for each terrain material at each point. A trail can mix rock and mud underfoot while a separate moss layer grows stronger along the damp edges.|*10 Rock,17 Mud,22 Moss
 Erosion and hydrology|Water follows slopes, carries soil away and deposits it downstream. Repeated flow carves channels into terrain.|mountain Steep slope,drop Runoff,map River channel
 Pivot Painter|Pack branch pivots and orientations into textures. A vertex shader reads them so each limb bends around its own joint as the tree sways.|tree Branches,map Pivot data,leaf Rotate in wind
 Grass interaction|Record where a character presses through grass. Nearby blades bend away from the path and spring back as the stored influence fades.|shoe Step,map Bend nearby,leaf Recover
