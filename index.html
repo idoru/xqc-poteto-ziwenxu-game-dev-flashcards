@@ -892,6 +892,7 @@ Billboards|A billboard turns a flat image toward the camera. A smoke puff can fa
 Culling|Skip objects outside the camera’s view, hidden behind others, too far away or too small to matter.|@cull|frustum occlusion distance small-object
 Hierarchical Z-buffer|A pyramid of depth images lets the GPU check a large region at once to see if a nearer surface hides an object.|@hzb|HZB
 Streaming|Load nearby parts of the world as you travel and release distant ones to keep memory use under control.|@stream
+Texture streaming|Keep a coarse mip level ready. As a sign fills more of the screen, load finer levels so the lettering clears up. Evict unneeded detail when memory gets tight.|sign Coarse mip,folder Load finer mip,eye Read the sign
 Asset compression|Encode textures and meshes in fewer bytes. Smaller assets take less space and can travel faster from storage to memory.|mountain Source mesh,gear Compress,folder Smaller file|texture mesh
 Shader precompilation|Prepare GPU programs and cache pipeline settings ahead of time so a new effect won’t interrupt play while it compiles.|gear Compile early,folder Pipeline cache,fire First use|pipeline cache
 Shader permutations|Each combination of optional features can require a different version of the same shader. Two on/off switches can produce four versions.|@perm
