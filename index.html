@@ -1067,6 +1067,7 @@ Ripples|A drop sends rings across a pond. Animate their radius outward and reduc
 Flow maps|Two texture channels store the local direction and speed of flow. Sliding water detail along those vectors lets a stream split around a rock.|:flow
 #Camera
 Tone mapping|A curve fits a wide range of scene brightness into a display’s range. ACES and AgX handle bright highlights and color differently.|%tone|ACES AgX
+ACES|The Academy Color Encoding System manages color across production. Its output transform fits scene brightness and colors to a target display, such as an HDR TV.|camera Scene values,gear Output transform,pc Display|Academy Color Encoding System
 Exposure and eye adaptation|Exposure controls image brightness. Adjusting it over time mimics your eyes adapting as you step from sunlight into shade.|%exposure
 Color grading|Shift colors and contrast to set a mood. A lookup table, or LUT, stores the changes so you can apply them consistently.|%grade|colour grading LUT
 White balance|Adjust color channels so a neutral surface looks neutral under warm or cool light.|%balance
@@ -4430,6 +4431,13 @@ function results() {
     const text = normalize([c.title, c.group, c.aliases, c.description].join(" "));
     return terms.every((t) => text.includes(t));
   });
+  // Keep exact titles like ACES ahead of substring hits like “surfaces”.
+  const title = terms.join("");
+  const exact = title && matches.find((c) => normalize(c.title) === title);
+  if (exact) {
+    const rank = (c) => (c === exact ? 0 : c.group === exact.group ? 1 : 2);
+    matches.sort((a, b) => rank(a) - rank(b));
+  }
   list.replaceChildren();
   let group;
   for (const card of matches) {
