@@ -1176,6 +1176,7 @@ Bisecting regressions|Test the build halfway between a working version and a bro
 Visual regression testing|Compare a new screenshot with a trusted baseline and highlight changed pixels to catch unintended visual differences.|@diff
 #Animation and characters
 Control Rig|A rig exposes handles for posing a skeleton. In Unreal Engine, a Control Rig graph can turn one hand control into coordinated shoulder, elbow and wrist rotations.|pad Hand control,gear Solve joints,cat Arm pose
+Skeletal animation|Animate joints relative to their parents. Turning a shoulder carries the elbow and hand along, while bending the elbow adds a second motion. Skinning makes the mesh follow.|=cat Shoulder,gear Elbow,box Hand target
 Full-body IK|Solve several targets together across a skeleton. To reach a high shelf, a character can lift a shoulder and lean the torso while both feet stay planted.|=shoe Planted feet,cat Leaning torso,box Reach target|full body inverse kinematics FBIK
 Animation blending|Mix joint poses with changing weights. During a walk-to-run transition, matching the footfalls helps keep feet from sliding as one clip takes over.|:blend
 Blend spaces|Place clips on axes such as speed and direction. The character’s current values pick a mix of neighboring clips, like a jog partway into a left turn.|:space|blendspace
