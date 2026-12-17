@@ -978,6 +978,7 @@ Distance field AO|Probe a distance field in several directions above a surface. 
 Baked AO|Store how enclosed each point is in a texture or vertex colors. Bolt holes stay dark at little runtime cost, even if you later remove the bolts.|gear Sample crevices,map Save shading,box Reuse on mesh|baked ambient occlusion
 Micro-shadowing|Estimate how tiny surface features block direct light. Pores in a rock can darken at grazing angles even when the shadow map sees only a flat slab.|*0 Smooth,10 Pitted stone|microshadowing
 Horizon-based occlusion|Look outward in several directions for the highest blocking angle. A close wall raises the local horizon and hides more of the sky than a distant one.|:horizon|HBAO horizon based ambient occlusion
+GTAO|Ground-truth ambient occlusion finds horizons in slices of the depth image. It weighs open directions more when they face the surface head-on, estimating diffuse light access.|camera Depth slices,search Find horizons,gear Weight by angle|ground truth ambient occlusion
 #Materials and surfaces
 BRDF|A bidirectional reflectance distribution function describes how much light arriving from one direction reflects toward a viewer in another.|^brdf
 GGX microfacets|A surface acts like many tiny mirrors. GGX describes how their angles vary, shaping the highlight and its long, soft edges.|*3 Smooth,4 Rough|microfacet model
