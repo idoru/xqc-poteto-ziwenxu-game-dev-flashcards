@@ -933,6 +933,7 @@ Emissive surfaces|A material can produce its own light. With the right lighting 
 Caustics|Reflection or refraction concentrates light into bright patterns, like the rippling lines on the bottom of a pool.|^caustics
 Sun and sky intensity|Use realistic brightness values so direct sunlight and diffuse skylight stay in proportion. Skylight still lights the shadows.|%sun|physically based sun and sky intensity
 Baked GI|Calculate bounced light before play and save it for later. A room can look richly lit on a slow device, but moving a wall can leave its old shadow behind.|sun Simulate,folder Save lighting,home Reuse in game|baked global illumination
+Real-time GI|Move a lamp toward a red wall and the floor picks up a pink tint. Updating that bounce during play usually costs more per frame than reading baked lighting.|lamp Move lamp,gear Update bounce,home Wall changes|real time global illumination
 Lightmaps|A texture stores baked lighting for positions on a surface. Two identical bricks need separate space in the map if only one sits in shadow.|home Wall,map Lighting texture,home Shaded wall
 Lumen-style hybrid GI|First look for a ray hit in the camera image. If the answer is missing or unreliable, trace against a 3D scene to find bounced light from outside the view.|pc Screen trace,search Miss,box Trace in 3D|Lumen global illumination
 Skylight occlusion|Estimate how much of the sky a point can see. The deeper you walk into a cave, the less light reaches you through its mouth.|=sun Open field,mountain Cave mouth,box Deep inside|sky light occlusion
