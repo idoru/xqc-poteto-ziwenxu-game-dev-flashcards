@@ -1115,7 +1115,7 @@ Kitbashing|Combine existing parts into a new design. A tower roof, a door and pi
 Modular assets|Build pieces to common dimensions and connection points. Walls, doors and corners then snap together into many different rooms.|:modular|modular kits
 Runtime virtual texturing|Draw material results into texture tiles as the game runs. A rock shader can read the ground’s cached color to blend its base into a hillside.|mountain Terrain,map Cache tiles,box Sample on rock|RVT
 #Nature
-Foliage translucency|Light passes through thin leaves, making them glow when the sun is behind them.|@leaf
+Foliage translucency|Shade both faces of a thin leaf so its underside stays visible. Add light transmitted from the opposite side to make the leaf glow when the sun is behind it.|@leaf|two-sided foliage shading leaf backlighting
 Wind animation|Layer a slow trunk sway with faster branch movement and small, quick leaf flutters.|~wind Movement
 Grass blades|Narrow, tapered strips catch light and bend independently, giving a meadow depth even at ground level.|@grass
 Procedural scattering|Rules place many objects across a landscape. Random spacing, size and rotation keep the pattern from looking regular.|@scatter
