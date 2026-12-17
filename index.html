@@ -1087,6 +1087,7 @@ Halation|Bright edges develop a warm reddish halo, mimicking light that scatters
 Image stability|Details hold their shape and position as the view moves. A stable horizon makes it easier to track the action.|%stable
 Temporal anti-aliasing|TAA combines samples from slightly shifted frames to smooth jagged edges. It needs to track which pixels still match.|@taa|TAA
 Temporal upscaling|TAAU combines a lower-resolution frame with detail from older frames to reconstruct a larger image.|%taau|TAAU
+TSR|Unreal Engine’s Temporal Super Resolution builds a sharper, larger image over time. Where a moving player reveals a wall, TSR must reject old player pixels to avoid a ghost trail.|clock Old samples,search Reject stale pixels,pc Reconstruct|temporal super resolution
 MSAA, FXAA and SMAA|MSAA samples coverage within pixels. FXAA smooths edges in the finished image, while SMAA looks for specific edge patterns to blend.|@aa|anti-aliasing
 Ghosting|Old image data lingers after an object moves, leaving a faint trail behind it.|@trail
 Disocclusion|A moving object reveals part of the background that was hidden in the previous frame. Those pixels need fresh information.|@reveal
