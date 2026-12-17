@@ -918,7 +918,7 @@ BVH, BLAS and TLAS|A hierarchy of bounding boxes helps rays skip whole groups. A
 Radiance and irradiance caches|Save lighting samples for reuse. Radiance records light by direction, while irradiance combines light arriving across a surface’s hemisphere.|^cache
 Irradiance volumes|Probes fill a 3D region with lighting samples. As a character moves, each surface blends nearby readings for its facing direction to shade smoothly between probes.|home Probe grid,gear Blend probes,cat Moving object|irradiance volume
 Dynamic diffuse GI|A grid of probes regularly samples nearby lighting. Surfaces blend those readings to update soft bounced light as the scene changes.|^ddgi|DDGI probes
-Surfels|A surfel represents a tiny patch of surface with a position and facing direction. Many patches can store lighting across a scene.|^surfels
+Surfels|A surfel stores a tiny patch’s position and facing direction. Surfel GI caches the light leaving those patches so other surfaces can sample it as bounced light.|^surfels|surfel GI
 Voxel GI|Divide space into small 3D cells called voxels. Store light in those cells to estimate how it spreads between surfaces.|^voxel
 Screen-space GI|Estimate bounced light from the color and depth already visible on screen. Objects outside the view can’t contribute directly to that estimate.|^ssgi|SSGI
 ReSTIR|Reuse promising light samples from nearby pixels and earlier frames to estimate direct or indirect lighting with fewer new samples.|^restir|DI GI reservoir resampling
