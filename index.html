@@ -1209,6 +1209,7 @@ Impact effects|Place the effect at the contact point and use the surface normal 
 Screen-space effects|Work in image coordinates using buffers like scene color and depth. A reflection or shadow that relies on those buffers alone can miss objects hidden behind the front surface.|camera Visible surfaces,map Color and depth,pc Screen pass
 #World building
 Data layers|Group world objects by purpose or state. Switching between intact and ruined building layers can show the same town before and after a battle.|=home Intact town,fire Battle,tower Ruins
+World Partition and streaming|Unreal’s World Partition groups spatial content into cells. A streaming source loads nearby cells. Place one at a teleport destination to prepare the area before the player arrives.|map World cells,flag Destination,home Load before arrival|world partition streaming
 Level instances|Place reusable copies of a small level inside a larger one. Edit the shared shop interior once and each instance can inherit the change.|map Shop layout,home First shop,home Second shop
 Landscape sculpting|Raise, lower and smooth terrain with brushes. A broad stroke forms a ridge and a flattening pass cuts a shelf for a road.|mountain Raise ridge,gear Flatten ledge,sign Roadbed
 Spline tools|Shape a smooth path by moving control points and handles. A fence can follow the curve with posts spaced by distance along it.|:spline
