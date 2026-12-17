@@ -904,6 +904,8 @@ Variable rate shading|The GPU can share one shading result across several pixels
 Profiling|Timers reveal where the frame goes. Measuring individual GPU passes shows which effects cost the most time.|!profile|GPU timers
 Overdraw|Drawing several overlapping surfaces can shade the same pixel repeatedly, even when only the last layer shows.|@overdraw
 Thermal throttling|A hot device lowers its clock speed to cool down. A game can run smoothly at first and slow down after several minutes.|~heat Clock speed
+Bindless rendering|Let shaders choose resources by index from a large table. Many objects can then use different textures without the CPU rebinding each one before a draw.|map Texture table,gear Material index,pc Sample texture|bindless resources
+Render graph|Describe which resources each rendering pass reads and writes. The engine can order dependent work and reuse memory after the last reader finishes.|camera Depth pass,eye Occlusion pass,lamp Lighting pass|frame graph
 #Light
 Physically based rendering|PBR uses models of how real materials respond to light. The same lighting makes clay look dull and metal look shiny.|*0 Clay,1 Plastic,20 Gold|PBR
 Linear color space|In linear values, twice the number means twice the light. Renderers add light in this space before converting it for display.|@linearLight|linear colour space
@@ -930,6 +932,26 @@ Tiled and clustered lighting|Group lights by the screen regions they affect. Clu
 Emissive surfaces|A material can produce its own light. With the right lighting system, a glowing sign also illuminates the wall around it.|*0 Reflected light,21 Emissive
 Caustics|Reflection or refraction concentrates light into bright patterns, like the rippling lines on the bottom of a pool.|^caustics
 Sun and sky intensity|Use realistic brightness values so direct sunlight and diffuse skylight stay in proportion. Skylight still lights the shadows.|%sun|physically based sun and sky intensity
+Baked GI|Calculate bounced light before play and save it for later. A room can look richly lit on a slow device, but moving a wall can leave its old shadow behind.|sun Simulate,folder Save lighting,home Reuse in game|baked global illumination
+Lightmaps|A texture stores baked lighting for positions on a surface. Two identical bricks need separate space in the map if only one sits in shadow.|home Wall,map Lighting texture,home Shaded wall
+Lumen-style hybrid GI|First look for a ray hit in the camera image. If the answer is missing or unreliable, trace against a 3D scene to find bounced light from outside the view.|pc Screen trace,search Miss,box Trace in 3D|Lumen global illumination
+Skylight occlusion|Estimate how much of the sky a point can see. The deeper you walk into a cave, the less light reaches you through its mouth.|=sun Open field,mountain Cave mouth,box Deep inside|sky light occlusion
+Spherical harmonics lighting|Store smooth directional lighting as a few numbers. A probe can then light an upward face blue from the sky and a downward face green from the lawn.|=cloud Cool sky,leaf Green bounce|SH lighting spherical harmonics SH
+Directional light|A distant source like the sun sends almost parallel rays across the scene. Its direction sets the shadow angle wherever you stand.|:parallel
+LTC area lights|Linearly transformed cosines approximate how a surface reflects light. Transforming the light’s outline makes it cheap to sum the response over a whole polygon.|=lamp Polygon light,gear Transform outline,gem Glossy response|linearly transformed cosines
+Light functions, gobos and cookies|A pattern controls how much light leaves a lamp in each direction. A striped mask on a spotlight can cast the look of window blinds across a floor.|:cookie|light functions gobos cookies
+Practical lights|A practical is a light source you can see in the scene, like a desk lamp in the shot. Its visible glow tells you where the light comes from.|=lamp Desk lamp,fire Fireplace
+Motivated lighting|Give the light a believable source. An unseen warm fill on a face makes sense when a campfire flickers just below the frame.|fire Visible fire,lamp Hidden fill,cat Warm face
+Three-point lighting|The key shapes the face, the fill softens its shadows and a back light separates the outline from the background.|:three
+Rim light|Light from behind catches a narrow strip along the subject’s edge. A pale outline can keep a dark character visible against a dark forest.|:rim|rim lighting
+Bounce card and fill light|Fill light lifts the dark side of a subject. A white bounce card does this by reflecting the key light back into the shadows.|sun Key light,sign White reflector,cat Softer shadows|bounce card fill light
+Light portals|Mark an opening like a skylight to guide more lighting samples through it. This reduces noise when a small opening lights a large room.|home Window,search Aim samples,sun Find sky
+MegaLights-style stochastic lighting|Spend a fixed number of samples per pixel on likely light sources and filter the noise. More lights competing for those samples can make shadows grainier.|lamp Many lights,search Sample a few,pc Filter noise|MegaLights stochastic lighting
+Light leaking prevention|If a probe across a wall lights a closed room, check which probes the surface can see. Reduce the weight of samples hidden behind the wall.|=sun Outside probe,box Solid wall,home Shaded room|light leaks
+Physical light units|Lumens measure total visible light output. Candela measures intensity in a direction. Lux measures how much light lands on each square meter.|=lamp Lumens · output,eye Candela · direction,map Lux · surface|physically based light units lux lumens candela
+Kelvin color temperature|A lamp near 2700 K looks warm and orange. Under the same white balance, a 6500 K lamp looks much cooler. The scale describes color independently of brightness.|:kelvin|colour temperature
+Time-of-day lighting|Drive the sun angle, sky color and light intensity from a clock. As evening approaches, shadows stretch and windows start to glow.|=sun Noon,cloud Dusk,lamp Night|time of day
+RT translucency|Trace rays through a transparent surface to find the scene behind it. A thick glass edge bends the view as the ray enters and leaves the glass.|*8 Refractive glass|ray traced translucency
 #Shadows and darkness
 Shadow maps|Render depth from a light’s viewpoint. If another surface lies closer to the light along the same line, the point is in shadow.|^map
 Cascaded shadow maps|Split the view into distance ranges. Give nearby shadows more detail and let distant shadows cover a wider area.|%cascades
@@ -942,6 +964,15 @@ Ambient occlusion|Creases receive less surrounding light. SSAO and GTAO estimate
 Specular occlusion|Nearby geometry blocks some reflection directions. A polished surface in a crevice should reflect less of the open sky.|^spec
 Bent normals|A bent normal points toward the average unblocked direction above a surface, helping lighting come from the open side.|^bent
 Capsule shadows|Simple rounded shapes stand in for body parts to cast inexpensive, soft character shadows.|^capsule|characters
+Cascade blending|Near the boundary between two shadow maps, sample both and fade between their results. This hides the sudden change in detail as the camera moves.|:cascade|cascaded shadow maps
+Screen-space shadows|March from a visible point toward the light using the camera’s depth image. A thin railing can cast a shadow until its image leaves the screen.|camera View depth,search Check toward light,sign Railing shadow
+Distance field shadows|A distance field tells you how far the nearest surface is. Take long steps through empty space and shorter ones near an obstacle to test a path to the light.|:march|signed distance field SDF
+Cloud shadows|Project cloud density along the sun’s rays onto the ground. A moving bank of clouds sends broad patches of shade across a valley.|:cloud
+HBAO+|NVIDIA’s screen-space ambient occlusion method groups pixels with similar sampling patterns. It can shade at full resolution to keep narrow details around edges.|camera Scene depth,gear Group samples,pc Fine occlusion|horizon based ambient occlusion plus
+Distance field AO|Probe a distance field in several directions above a surface. Nearby walls block more surrounding light, even if the camera can’t see them.|=box Nearby wall,mountain Distant cliff|distance field ambient occlusion DFAO
+Baked AO|Store how enclosed each point is in a texture or vertex colors. Bolt holes stay dark at little runtime cost, even if you later remove the bolts.|gear Sample crevices,map Save shading,box Reuse on mesh|baked ambient occlusion
+Micro-shadowing|Estimate how tiny surface features block direct light. Pores in a rock can darken at grazing angles even when the shadow map sees only a flat slab.|*0 Smooth,10 Pitted stone|microshadowing
+Horizon-based occlusion|Look outward in several directions for the highest blocking angle. A close wall raises the local horizon and hides more of the sky than a distant one.|:horizon|HBAO horizon based ambient occlusion
 #Materials and surfaces
 BRDF|A bidirectional reflectance distribution function describes how much light arriving from one direction reflects toward a viewer in another.|^brdf
 GGX microfacets|A surface acts like many tiny mirrors. GGX describes how their angles vary, shaping the highlight and its long, soft edges.|*3 Smooth,4 Rough|microfacet model
@@ -968,6 +999,17 @@ Texel density|The number of texture pixels per unit of surface controls sharpnes
 Virtual texturing|Break a large texture into tiles. Keep only the visible tiles at the level of detail the camera needs.|%tiles
 Scanned materials|Photogrammetry reconstructs surface shape and color from overlapping photos of a real material.|camera Many views,gear Reconstruct,mountain Surface model|photogrammetry
 Material layering|Blend different materials with a mask so each keeps its own color, texture and response to light.|*10 Stone,22 Moss,19 Snow|blending
+Micro-displacement|Move very finely subdivided geometry with a height texture. Small ridges in a stone can break its outline and cast tiny shadows.|*11 Shaded bumps,12 Raised surface|microdisplacement
+Vertex color blending|Paint weights onto mesh vertices. Interpolation between them lets an artist fade from rock to moss across a triangle without a separate mask texture.|*10 Bare rock,22 Moss-covered|vertex colour blending
+Height-based blending|Compare the heights of two materials as they mix. A thin layer of snow fills gaps between stones before it covers the tallest stones.|*10 Stone,19 Snow in gaps|height blending
+Screen-space subsurface scattering|Spread the light on visible skin across nearby pixels. Depth checks help keep a cheek’s soft shading from bleeding onto the background.|camera Skin pixels,gear Filter light,cat Softer shadows|screen space SSS
+Texture atlases|Pack many images into one texture. Each sprite uses coordinates for its own rectangle, with padding to keep neighboring colors from leaking in.|:atlas|texture atlas
+Trim sheets|Lay reusable strips of detail in a texture. Map the same carved border along many columns and door frames by lining up their texture coordinates.|:trim
+Tileable textures|Opposite edges match so a texture repeats without a seam. A distinctive crack can still reveal the grid as it repeats across a floor.|:tile|seamless textures
+Deferred decals|Project a mark onto visible surfaces by changing stored material data before lighting. A muddy footprint can darken a floor and change its roughness.|shoe Footprint,map Edit surface data,lamp Light the result
+Mesh decals|A thin piece of geometry follows the underlying shape and carries a detail like a stitched seam. It can wrap around corners where a flat projection stretches.|=box Base mesh,sign Fitted patch
+Curvature maps|Record where a surface bends outward or inward. An artist can target raised edges for chipped paint and recessed grooves for dirt.|*15 Painted,16 Worn edges
+Procedural materials|Build a surface from rules, patterns and noise. Changing one seed can rearrange the veins in marble while keeping their width and color consistent.|gear Noise and rules,map Vein pattern,gem Marble
 #Reflections
 Screen-space reflections|Use the current image to find what a surface reflects. The reflection can vanish when its source moves off screen.|%ssr|SSR
 Ray-traced reflections|Follow a reflected ray into the 3D scene. It can find objects behind the camera or hidden from the main view.|^reflect
@@ -975,6 +1017,8 @@ Planar reflections|Render the scene again from a mirrored camera to create an ac
 Box-projected reflections|A reflection probe stores a view from one spot. Projecting it onto a room-sized box makes the reflection shift as you walk around.|^box|reflection probes box projection
 Glossy reflections|Small surface imperfections spread reflected light, making the reflected scene look blurry.|%gloss
 Hybrid reflections|Try screen data first, trace rays for missing parts, then fall back to a saved reflection probe where needed.|pc Screen,eye Trace ray,camera Probe fallback|screen-space ray traced probe
+Hi-Z SSR|Follow a reflection across a pyramid of depth images. Skip empty regions in large steps and switch to finer pixels near a possible hit.|map Coarse depth,search Refine hit,eye Reflection|hierarchical Z screen space reflections
+Stochastic SSR|Vary the reflection ray direction across pixels and frames to sample a rough surface. Combining the noisy results produces a soft reflection.|*3 Smooth mirror,4 Rough reflection|stochastic screen space reflections
 #Sky, air and water
 Atmospheric scattering|Air scatters more blue light across the sky. At sunset, sunlight travels farther through air and reaches you in warmer colors.|%sky|physically based sky
 Aerial perspective|Distant objects lose contrast and take on the color of the air between you and them. Far mountains look pale blue.|%distance
@@ -989,6 +1033,16 @@ Foam and whitecaps|Breaking waves trap air in water. Patches of bright foam appe
 Shoreline wetness|A dark band along the shore marks where water recently reached. It dries gradually as the water retreats.|%shore
 Underwater light|Water absorbs some colors faster than others. Reds fade with distance, and scattered light makes distant objects hazy.|%underwater|scattering absorption
 Refraction|Light changes direction as it crosses between materials. That’s why a straight stick looks bent where it enters water.|^refract
+Mie scattering|Droplets and aerosols often scatter visible colors together and strongly favor the forward direction. Look for the pale glow around the sun on a hazy day.|=sun Sunlight,cloud Bright haze
+Exponential height fog|Fog density falls by the same fraction for each equal climb in height. If it halves every 50 meters, it drops to a quarter after 100 meters.|:fog
+Sky dome|Surround the camera with the inside of a large hemisphere. Drawing the sky there keeps distant clouds from sliding past like nearby scenery as you walk.|:dome|skydome
+Star field and night sky|Place stars by direction on a distant sky. Rotate the field with the time of night, and fade the dimmest stars first as dawn brightens the sky.|:stars|star field night sky
+Moonlight|Moonlight is reflected sunlight. A game can use a faint directional light for its long shadows and adjust exposure so the player can still see.|:moon
+Weather system|A shared weather state drives clouds, rain, sound and surface wetness. After the rain stops, puddles can dry gradually as sunlight returns.|cloud Storm,drop Wet ground,sun Drying
+Heat shimmer|Hot air bends light unevenly. Small animated offsets in where the shader reads the background make distant objects wobble above a fire.|fire Hot air,gear Shift samples,tower Wavy outline|heat distortion
+Gerstner waves|Move surface points in loops that carry them toward the crest and apart in the trough. This creates steep peaks and broad valleys without simulating a whole ocean.|:wave
+Shoreline waves|Waves slow in shallow water. The crests crowd together and can steepen into breakers that wash up the beach.|:shore
+Flow maps|Two texture channels store the local direction and speed of flow. Sliding water detail along those vectors lets a stream split around a rock.|:flow
 #Camera
 Tone mapping|A curve fits a wide range of scene brightness into a display’s range. ACES and AgX handle bright highlights and color differently.|%tone|ACES AgX
 Exposure and eye adaptation|Exposure controls image brightness. Adjusting it over time mimics your eyes adapting as you step from sunlight into shade.|%exposure
@@ -1017,6 +1071,17 @@ Mipmapping|Store progressively smaller copies of a texture. Using a smaller copy
 Anisotropic filtering|Sample a texture along the direction it stretches in the view. Roads stay sharper as they recede toward the horizon.|@filter
 Temporal stability|A detail should keep a consistent brightness across frames. Rapid changes between light and dark look like flicker.|~flicker Brightness|flicker
 Blue noise and dithering|A fine pattern of tiny variations hides visible color bands in a gradient. Blue noise avoids distracting clumps.|@dither
+NRD-style denoising|NVIDIA Real-Time Denoisers use depth, surface direction, roughness and motion to decide which nearby or past ray samples can safely smooth a noisy pixel.|=map Surface data,clock Past samples,eye Cleaner image|NRD denoising
+EV100 exposure|EV100 expresses a camera exposure setting relative to ISO 100. Raise it by one stop and the same scene contributes half as much light to the image.|:ev|exposure value
+Local exposure|Adjust brightness by region so a dark interior and a sunlit window both retain detail. Too much correction can leave halos along the window frame.|=home Lift interior,sun Hold bright sky
+Anamorphic flare|An anamorphic lens can stretch a bright light into a long horizontal streak. The streak moves with the light as it crosses the shot.|:streak|anamorphic lens flare
+Sharpening|Increase contrast across nearby pixels to make edges look crisper. Push too far and bright or dark outlines appear along those edges.|:sharp|image sharpening
+Cine camera|A virtual cinema camera models a film gate, lens and focus distance. Pulling focus from a face to a doorway redirects attention without moving the camera.|camera Focus near,cat Face,home Focus far|cinematic camera
+Focal length and sensor size|A longer lens narrows the view on a fixed sensor. A larger sensor sees more through the same lens if the lens covers it. Camera position sets perspective.|:fov|focal length sensor size field of view
+DLSS|NVIDIA’s DLSS Super Resolution uses a trained model to combine lower-resolution frames and motion data. A thin fence can look steadier as the camera pans.|pc Fewer pixels,gear Neural model,eye Finer detail|deep learning super sampling
+FSR|AMD’s FidelityFX Super Resolution family includes several ways to upscale. FSR 1 works on one frame, while FSR 2 also reuses detail from past frames.|=pc FSR 1 · single frame,clock FSR 2 · history|FidelityFX super resolution
+XeSS|Intel’s XeSS Super Resolution uses a neural network to reconstruct a larger image over time. Accurate motion vectors help it keep a moving character’s edges clear.|cat Moving subject,map Motion vectors,pc Reconstruct|Xe super sampling XeSS-SR
+Frame generation|Estimate extra images between rendered frames to smooth visible motion. Those extra images show no new simulation steps, so controls may still feel slow.|:frames|frame interpolation
 #Geometry and detail
 Virtualized geometry|Split a detailed mesh into small groups of triangles called meshlets. Load and draw only the groups needed for the current view.|@mesh|meshlets
 Mesh shaders|Small GPU workgroups can select, generate and process groups of triangles before the GPU draws them.|gear GPU group,mountain Build triangles,pc Draw
@@ -1028,6 +1093,13 @@ Cloth simulation|Model fabric as connected points that respond to gravity, wind 
 Skinning and blend shapes|Skinning moves vertices with a skeleton. Blend shapes mix sculpted poses to create changes like a smile.|=cat Bone pose,heart Expression
 Silhouette detail|An object’s outer contour carries much of its identity. A few distinctive points can make a tower recognizable in the dark.|@silhouette
 Beveled edges|A narrow angled edge catches a line of light. A wear mask can also expose the underlying material along that edge.|@bevel|bevelled edges edge wear
+Hierarchical instanced meshes|Organize copies of one mesh into nested spatial groups. If a whole grove lies outside the view, the renderer can skip it in a single test.|tree Tree mesh,map Group by region,eye Cull a grove|HISM hierarchical instanced static meshes
+Octahedral impostors|Bake views from directions arranged on an unfolded octahedron. As the camera moves, blend nearby views on a flat stand-in to suggest a solid object.|camera Many angles,map Octahedral atlas,tree Blended view
+Weighted normals|Give large faces more influence over shared shading directions. Broad panels can look flat while a thin bevel catches a clean highlight.|=box Broad face,gem Bright bevel|weighted vertex normals
+Smoothing groups|Faces in the same group can share shading normals along an edge. Separate groups keep a crease sharp even when the faces share positions.|=box Hard corner,gem Smooth transition
+Kitbashing|Combine existing parts into a new design. A tower roof, a door and pieces of a ship can become a strange little workshop.|=tower Spare roof,box Hull pieces,home Workshop
+Modular assets|Build pieces to common dimensions and connection points. Walls, doors and corners then snap together into many different rooms.|:modular|modular kits
+Runtime virtual texturing|Draw material results into texture tiles as the game runs. A rock shader can read the ground’s cached color to blend its base into a hillside.|mountain Terrain,map Cache tiles,box Sample on rock|RVT
 #Nature
 Foliage translucency|Light passes through thin leaves, making them glow when the sun is behind them.|@leaf
 Wind animation|Layer a slow trunk sway with faster branch movement and small, quick leaf flutters.|~wind Movement
@@ -1038,6 +1110,9 @@ Tree growth models|L-systems repeat branching instructions. Space colonization g
 Leaf litter|Scattered fallen leaves break up a bare ground texture and show where trees have shed foliage.|@litter
 Terrain blending|Fade an object’s base into the surrounding ground using shared colors and textures. A rock then looks embedded in the soil.|@terrain|objects into ground
 Erosion and hydrology|Water follows slopes, carries soil away and deposits it downstream. Repeated flow carves channels into terrain.|mountain Steep slope,drop Runoff,map River channel
+Pivot Painter|Pack branch pivots and orientations into textures. A vertex shader reads them so each limb bends around its own joint as the tree sways.|tree Branches,map Pivot data,leaf Rotate in wind
+Grass interaction|Record where a character presses through grass. Nearby blades bend away from the path and spring back as the stored influence fades.|shoe Step,map Bend nearby,leaf Recover
+Dithered LOD transition|Switch models a few pixels at a time. Where the old mesh drops a pixel, the new one can fill it, softening the sudden change in shape.|:dither|dithered level of detail
 #Audio
 Spatial audio|A head-related transfer function models how your head and ears change a sound from each direction, helping you locate it in headphones.|@hrtf|HRTF
 Occlusion and obstruction|A barrier blocks or weakens direct sound. You may still hear muffled sound traveling around it or reflecting off nearby walls.|@muffle
@@ -1048,6 +1123,10 @@ Randomized variation|Small changes in pitch or volume make repeated sounds like 
 Audio LOD|Use simpler sound processing for distant sources. A faraway crowd can share one recording instead of playing every voice.|=speaker Nearby voices,note Distant mix
 Adaptive music|The soundtrack responds to gameplay. An extra rhythm layer can enter when a quiet walk turns into a chase.|@music|dynamic music
 Sound priority|When more sounds play than the engine can handle, keep the most important ones audible and drop or pause the others.|@voices|voice limiting
+Ambisonics|Encode a sound field around a listening point in directional components. Rotate the field with the listener’s head and decode it for speakers or headphones.|note Sound field,gear Rotate,speaker Decode|ambisonic audio
+Procedural audio|Generate sound from rules during play. Tire slip can drive the pitch and loudness of synthesized squealing as a car skids.|gear Wheel slip,note Synthesize,speaker Tire squeal
+Dynamic mixing|Adjust the balance of sounds as play changes. Lower the music during dialogue and ease it back up after the line ends.|:mix|audio ducking
+Footstep surface detection|At foot contact, test the ground beneath the shoe and read its surface type. Use that result to choose a gravel crunch or a wooden knock.|shoe Foot lands,search Check material,speaker Play step
 #Production and quality
 Feature flags and kill switches|A flag turns a feature on or off without a new build. A kill switch lets the team quickly disable a feature causing problems.|@switch
 A/B captures|Record the same shot with one setting changed. Keeping the camera and timing fixed makes the effect easy to spot.|%ab
@@ -1059,6 +1138,43 @@ Playtesting|Watch real players try the game. Seeing where they hesitate or get l
 Crash reporting|When a game stops unexpectedly, a report captures details such as the build and call stack so developers can trace the failure.|pc Crash,mail Send report,search Trace cause
 Bisecting regressions|Test the build halfway between a working version and a broken one. Keep halving the range until you find the first bad change.|@bisect
 Visual regression testing|Compare a new screenshot with a trusted baseline and highlight changed pixels to catch unintended visual differences.|@diff
+#Animation and characters
+Control Rig|A rig exposes handles for posing a skeleton. In Unreal Engine, a Control Rig graph can turn one hand control into coordinated shoulder, elbow and wrist rotations.|pad Hand control,gear Solve joints,cat Arm pose
+Full-body IK|Solve several targets together across a skeleton. To reach a high shelf, a character can lift a shoulder and lean the torso while both feet stay planted.|=shoe Planted feet,cat Leaning torso,box Reach target|full body inverse kinematics FBIK
+Animation blending|Mix joint poses with changing weights. During a walk-to-run transition, matching the footfalls helps keep feet from sliding as one clip takes over.|:blend
+Blend spaces|Place clips on axes such as speed and direction. The character’s current values pick a mix of neighboring clips, like a jog partway into a left turn.|:space|blendspace
+State machines|States describe what plays now. Transition rules decide when to switch. A jump can enter the falling state when vertical speed turns negative.|shoe Jump,cloud Fall,flag Land|animation state machine
+Motion warping|Adjust a clip’s movement over a chosen interval to reach a target. The same vault can land on ledges at slightly different distances.|shoe Recorded vault,gear Adjust travel,flag Ledge target
+Additive animation|Store a change from a reference pose and layer it onto another animation. A breathing motion can lift the chest during both an idle and a walk.|=shoe Base walk,heart Add breathing,cat Combined pose
+Eye shading|A clear curved cornea bends the view of the iris and catches a bright reflection. Keeping that glint separate gives the eye a sense of depth.|:eye
+Retargeting|Map motion between skeletons with different proportions. Matching a hand’s destination as well as joint angles helps a shorter character reach a handle.|=cat Source pose,gear Map bones,shoe Match contacts|animation retargeting
+#VFX and physics
+Particle systems|An emitter spawns small elements with their own position, velocity and lifetime. Sparks can fly outward, fall under gravity and fade as they cool.|:sparks
+GPU particles|Update many particles in parallel on the graphics processor. A snowstorm can fill the screen without the CPU stepping through every flake.|pc GPU,gear Parallel updates,cloud Thousands of flakes
+Niagara-style VFX|Build an effect from emitters and reusable modules. A campfire system can let flames, smoke and embers share one intensity control while each moves differently.|=fire Flames,cloud Smoke,star Embers|Niagara visual effects
+Flipbook textures|Store animation frames in a grid on one texture. Change the sampled rectangle as a particle ages to turn a flat square into a puff of smoke.|:flip|sprite sheet flipbook
+Soft particles|Fade a particle where its depth approaches the scene surface behind it. Smoke then blends into the ground without a sharp line cutting through the puff.|:soft
+Fluid simulation|Track how liquid or gas moves through space. A velocity field can carry dye around a rock and curl it into an eddy downstream.|drop Dye,map Flow field,gear Swirl
+Smoke and fire simulation|Carry heat, fuel and smoke with moving gas. Hot gas rises, fresh air curls into the plume and cooling smoke drifts away.|fire Heat,cloud Rising plume,leaf Wind drift|smoke fire simulation
+Destruction|Let an object lose support and break apart during play. Breaking a bridge pier can release the span above it and open a new route below.|tower Intact,gear Support fails,flag Path opens
+Fracture|Divide a solid into pieces along chosen break lines. Small chunks near an impact and larger ones farther away suggest where the force hit.|:fracture
+Rigid body physics|A rigid object can move and spin while keeping its shape. Push a crate off center and the same impulse can send it sliding and turning.|:rigid|rigidbody
+Vehicle physics|Tire forces depend on load and slip. Braking hard uses some of the available grip, leaving less for turning into a corner.|:grip
+Soft body|Simulate a deformable object with internal forces that resist changes in shape. A rubber ball flattens on impact and rebounds as it regains its shape.|:squish|soft body physics
+Debris|Small fragments fly off a larger break and help show its direction and scale. A game can retire settled chips early to save simulation time.|:chips
+#World building
+Data layers|Group world objects by purpose or state. Switching between intact and ruined building layers can show the same town before and after a battle.|=home Intact town,fire Battle,tower Ruins
+Level instances|Place reusable copies of a small level inside a larger one. Edit the shared shop interior once and each instance can inherit the change.|map Shop layout,home First shop,home Second shop
+Landscape sculpting|Raise, lower and smooth terrain with brushes. A broad stroke forms a ridge and a flattening pass cuts a shelf for a road.|mountain Raise ridge,gear Flatten ledge,sign Roadbed
+Spline tools|Shape a smooth path by moving control points and handles. A fence can follow the curve with posts spaced by distance along it.|:spline
+Road generation|Build a strip of road along a path. Offset its edges by half the width, bank turns and shape the terrain to meet the shoulders.|:road
+Set dressing|Arrange props to tell a story about a space. A half-packed bag and an open door can suggest that someone left in a hurry.|=bag Packed bag,mail Unread letter,home Open door
+Composition|Arrange shapes inside the frame to guide attention. Framing a distant tower between nearby trees gives the eye a destination and a sense of depth.|:frame
+Leading lines|Use paths, rails or repeating edges to guide the eye toward a focal point. A winding road can point straight to the next objective.|:lines
+Value hierarchy|Group light and dark shapes so the strongest contrast falls on the most important subject. Check in grayscale to see whether the goal still stands out.|:value
+Color scripting|Plan a sequence of palettes across scenes. A warm home, a cold journey and a golden return can trace an emotional arc before any dialogue is written.|:palette|colour scripting
+Scale reference|Place a familiar object beside an unfamiliar one. A tiny doorway at the base of a tower tells you how tall the tower must be.|:scale
+Clutter and props|Small objects give a room signs of use. Cluster tools near a workbench and leave the exit clear so the player can still read the route.|=gear Tools,box Supplies,flag Clear exit|clutter props
 `.trim();
 
 const cards = [];
@@ -1305,6 +1421,7 @@ function draw(card) {
     else if (a[0] === "^") lighting(k);
     else if (a[0] === "~") curve(k);
     else if (a[0] === "!") timing(k);
+    else if (a[0] === ":") study(k);
     else sequence(a);
   });
 }
@@ -3489,6 +3606,687 @@ function landscape(k) {
       break;
     default:
       throw Error("Unknown landscape " + k);
+  }
+}
+
+// Diagrams use the same 1200 × 400 coordinates as the original deck.
+function study(k) {
+  const row = (n, fn, width = 760) => times(n, (i) => fn(600 + width * (i / (n - 1) - 0.5), i));
+  const trace = (fn, color, width = 6) =>
+    line(
+      times(181, (i) => fn(i / 180)),
+      color,
+      width,
+    );
+  const floor = () =>
+    line(
+      [
+        [120, 300],
+        [1080, 300],
+      ],
+      dim,
+      5,
+    );
+  const captions = (...words) =>
+    row(words.length, (x, i) => label(words[i], x, 347, white, 30, 310), words.length === 2 ? 560 : 740);
+  switch (k) {
+    case "parallel":
+      floor();
+      row(6, (x) => arrow(x - 80, 54, x + 80, 289, gold));
+      row(
+        2,
+        (x) => {
+          line(
+            [
+              [x, 294],
+              [x + 98, 294],
+            ],
+            ink,
+            11,
+          );
+          sprite("tree", x, 221, 170);
+        },
+        490,
+      );
+      captions("Same direction", "Same shadow angle");
+      break;
+    case "cookie":
+      sprite("lamp", 168, 187, 125);
+      for (let i = -3; i <= 3; i++) {
+        const y = 185 + 38 * i;
+        poly(
+          [
+            [221, 185],
+            [590, y - 13],
+            [590, y + 13],
+          ],
+          "#ffda7355",
+        );
+        if (i % 2) rect(580, y - 17, 26, 34, dim);
+        else {
+          poly(
+            [
+              [590, y - 13],
+              [994, y - 13],
+              [994, y + 13],
+              [590, y + 13],
+            ],
+            "#ffda7377",
+          );
+          rect(986, y - 13, 17, 26, gold);
+        }
+      }
+      captions("Lamp", "Slits", "Lit stripes");
+      break;
+    case "three":
+      cat(600, 290, 175);
+      [
+        [240, 76, "Key", gold, 12],
+        [930, 218, "Fill", blue, 5],
+        [700, 45, "Back", mint, 6],
+      ].forEach(([x, y, s, c, w]) => {
+        tag(s, x, y, c, 30);
+        const a = Math.atan2(210 - y, 600 - x);
+        arrow(
+          x + 75 * Math.cos(a),
+          y + 40 * Math.sin(a),
+          600 - 118 * Math.cos(a),
+          210 - 118 * Math.sin(a),
+          c,
+          w,
+        );
+      });
+      break;
+    case "rim":
+      row(
+        2,
+        (x, i) => {
+          sprite("tree", x - 140, 174, 212);
+          sprite("tree", x + 143, 181, 246);
+          if (i) {
+            ctx.shadowColor = gold;
+            ctx.shadowBlur = 17;
+            ctx.shadowOffsetX = 13;
+          }
+          dot(x, 190, 94, ink);
+          if (i) {
+            ctx.shadowBlur = ctx.shadowOffsetX = 0;
+            trace((t) => [x + 94 * Math.cos(2 * t - 1), 190 + 94 * Math.sin(2 * t - 1)], gold, 9);
+          }
+        },
+        560,
+      );
+      captions("In shadow", "Backlit edge");
+      break;
+    case "kelvin":
+      row(3, (x, i) => {
+        const c = ["#ffb057", "#ffdec2", "#fffefa"][i];
+        dot(x, 170, 97, c + "26");
+        dot(x, 170, 74, c);
+        dot(x, 170, 54, c);
+      });
+      captions("2700 K", "4000 K", "6500 K");
+      break;
+    case "cascade":
+      rect(140, 90, 920, 165, blue, 8);
+      const g = ctx.createLinearGradient(480, 0, 720, 0);
+      g.addColorStop(0, mint);
+      g.addColorStop(1, mint + "00");
+      rect(140, 90, 920, 165, g, 8);
+      for (const x of [480, 720])
+        line(
+          [
+            [x, 67],
+            [x, 277],
+          ],
+          white,
+          4,
+          [10, 8],
+        );
+      label("Near", 313, 170, ink, 37);
+      label("Far", 870, 170, ink, 37);
+      label("Blend both maps", 600, 325);
+      break;
+    case "march":
+      line(
+        [
+          [135, 235],
+          [1065, 235],
+        ],
+        gold,
+        4,
+        [12, 8],
+      );
+      // A sloped blocker gives progressively shorter perpendicular distances.
+      poly(
+        [
+          [721, 235],
+          [938, 97],
+          [938, 346],
+          [546, 346],
+        ],
+        pink,
+      );
+      for (let x = 220; x < 719; ) {
+        const r = ((721 - x) * 111) / Math.hypot(175, 111);
+        dot(x, 235, r, "#76f4c625");
+        dot(x, 235, 7, mint);
+        x += r;
+      }
+      sprite("sun", 1000, 235, 114);
+      tag("Shorter steps", 550, 60);
+      break;
+    case "cloud":
+      scene();
+      sprite("sun", 300, 71, 116);
+      poly(
+        [
+          [421, 121],
+          [631, 121],
+          [933, 370],
+          [585, 370],
+        ],
+        "#15152a99",
+      );
+      sprite("cloud", 531, 110, 234);
+      tag("Moving shade", 734, 305);
+      break;
+    case "horizon":
+      floor();
+      for (const [x, y, c] of [
+        [400, 60, pink],
+        [930, 60, blue],
+      ]) {
+        rect(x, y, 40, 240, c);
+        line(
+          [
+            [200, 300],
+            [x, y],
+          ],
+          c,
+          5,
+          [12, 8],
+        );
+      }
+      dot(200, 295, 13, white);
+      captions("Higher angle", "Lower angle");
+      break;
+    case "atlas":
+      times(8, (i) => {
+        const x = 276 + (i % 4) * 216,
+          y = 117 + 166 * Math.floor(i / 4);
+        rect(x - 101, y - 77, 202, 154, i === 2 ? mint : dim, 9);
+        rect(x - 95, y - 71, 190, 142, ink, 7);
+        sprite(spriteNames[i], x, y, 133);
+      });
+      break;
+    case "trim":
+      row(
+        2,
+        (x, i) => {
+          rect(x - 205, 71, 410, 215, dim, 6);
+          for (let j = 0; j < 3; j++) {
+            const y = 80 + 69 * j;
+            rect(x - 195, y, 390, 59, ink);
+            times(6, (n) => sprite(["star", "gem", "coin"][i ? 1 : j], x - 163 + 65 * n, y + 30, 55));
+          }
+        },
+        560,
+      );
+      captions("Three strips", "Reuse one border");
+      break;
+    case "tile":
+      times(18, (i) => {
+        const x = 192 + (i % 6) * 136,
+          y = 19 + Math.floor(i / 6) * 118;
+        rect(x, y, 136, 118, "#30586a");
+        line(
+          [
+            [x, y + 38],
+            [x + 46, y + 76],
+            [x + 80, y + 23],
+            [x + 136, y + 38],
+          ],
+          mint,
+          6,
+        );
+        dot(x + 96, y + 88, 10, gold);
+      });
+      break;
+    case "modular":
+      row(5, (x, i) => {
+        rect(x - 93, 100, 186, 185, dim, 5);
+        rect(x - 81, 113, 162, 172, ink, 4);
+        sprite(i === 2 ? "home" : "lamp", x, 202, 125);
+      });
+      label("Shared width and snap points", 600, 344);
+      break;
+    case "fog":
+      scene();
+      times(200, (i) => rect(0, 398 - 2 * i, 1200, 2, "rgba(222,232,255," + Math.pow(0.5, i / 51) + ")"));
+      ["25%", "50%", "100%"].forEach((s, i) => tag(s, 218, 155 + i * 102));
+      break;
+    case "dome":
+      poly(
+        [
+          [142, 319],
+          ...times(101, (i) => [
+            600 - 458 * Math.cos((Math.PI * i) / 100),
+            319 - 279 * Math.sin((Math.PI * i) / 100),
+          ]),
+        ],
+        "#476597",
+      );
+      sprite("cloud", 412, 146, 155);
+      sprite("sun", 821, 156, 104);
+      sprite("camera", 600, 262, 108);
+      label("Sky around the viewer", 600, 360);
+      break;
+    case "stars":
+    case "moon":
+      scene();
+      rect(0, 0, 1200, 151, "#111433");
+      rect(0, 0, 1200, 400, "#080c29b8");
+      times(k === "moon" ? 40 : 150, (i) =>
+        spark((i * 137) % 1193, 14 + ((i * i * 41) % 152), 2 + (i % 6), white),
+      );
+      if (k === "moon") {
+        dot(820, 105, 62, white);
+
+        arrow(734, 138, 501, 302, blue, 5);
+      }
+      break;
+    case "wave":
+      trace(
+        (t) => [100 + t * 1000 - 28 * Math.sin(6 * Math.PI * t), 196 - 81 * Math.cos(6 * Math.PI * t)],
+        blue,
+        8,
+      );
+      row(
+        3,
+        (x) => {
+          trace((t) => [x + 48 * Math.cos(t * 6.28), 185 + 48 * Math.sin(t * 6.28)], mint, 3);
+          head(x, 137, 0, mint);
+        },
+        666,
+      );
+      label("Surface points move in loops", 600, 343);
+      break;
+    case "shore":
+      poly(
+        [
+          [100, 302],
+          [1100, 142],
+          [1100, 330],
+          [100, 330],
+        ],
+        "#c19767",
+      );
+      trace((t) => [100 + t * 1000, 140 - (21 + 25 * t) * Math.sin(19 * t + 19 * t * t)], blue, 7);
+      captions("Deep water", "Shallow water");
+      break;
+    case "flow":
+      times(7, (j) =>
+        row(
+          13,
+          (x) => {
+            const y = 200 + (j - 3) * 47;
+            const r = Math.hypot(x - 600, y - 200);
+            if (r < 120) return;
+            const dy = (600 - x) * Math.sign(y - 199) * Math.exp(-r / 105);
+            arrow(x - 20, y - dy, x + 20, y + dy, blue, 4);
+          },
+          964,
+        ),
+      );
+      sprite("mountain", 600, 200, 176);
+      break;
+    case "dither":
+      row(3, (x, j) => {
+        times(144, (i) =>
+          rect(
+            x - 131 + (i % 12) * 22,
+            47 + Math.floor(i / 12) * 22,
+            20,
+            20,
+            (i * 47) % 145 < [36, 72, 108][j] ? mint : blue,
+          ),
+        );
+      });
+      captions("25% new", "50% new", "75% new");
+      break;
+    case "ev":
+      row(3, (x, i) => rect(x - 138, 58, 276, 232, ["#ffffff", "#bcbcbc", "#898989"][i], 15));
+      captions("EV 8 · full", "EV 9 · half", "EV 10 · quarter");
+      break;
+    case "streak":
+      scene();
+      rect(0, 0, 1200, 400, "#111633aa");
+      dot(600, 180, 555, "#76caff38", 12);
+      dot(600, 180, 474, blue, 4);
+      dot(600, 180, 65, "#76caff55");
+      spark(600, 180, 56, white);
+      break;
+    case "sharp":
+      row(3, (x, i) => {
+        const v = [0, 0, -i * 18, 42 - i * 21, 79 + i * 20, 122 + i * 18, 122, 122];
+        v.forEach((a, j) => rect(x - 144 + j * 36, 76, 36, 206, "hsl(215,35%," + (30 + a * 0.4) + "%)"));
+      });
+      captions("Soft edge", "Sharpened", "Halo");
+      break;
+    case "fov":
+      poly(
+        [
+          [190, 200],
+          [990, 26],
+          [990, 374],
+        ],
+        "#90bfff55",
+      );
+      poly(
+        [
+          [190, 200],
+          [990, 133],
+          [990, 267],
+        ],
+        "#76f4c699",
+      );
+      sprite("camera", 158, 200, 132);
+      tag("Wide", 868, 91, blue);
+      tag("Long lens", 865, 200, mint);
+      break;
+    case "frames":
+    case "blend":
+      row(
+        3,
+        (x, i) => {
+          rect(x - 161, 59, 322, 230, i === 1 ? "#76f4c639" : "#15152a99", 15);
+          if (k === "frames") sprite("star", x + (i - 1) * 84, 174, 115);
+          else {
+            const d = 27 + i * 36;
+            line(
+              [
+                [x - d, 260],
+                [x, 158],
+                [x + d, 260],
+              ],
+              mint,
+              13,
+            );
+            line(
+              [
+                [x, 158],
+                [x + 10 * i, 109],
+              ],
+              white,
+              14,
+            );
+            dot(x + 10 * i, 96, 24, gold);
+          }
+        },
+        728,
+      );
+      if (k === "frames") captions("Rendered", "Estimated", "Rendered");
+      else captions("Pose A", "50 / 50", "Pose B");
+      break;
+    case "space":
+      arrow(249, 307, 249, 49);
+      arrow(249, 307, 977, 307);
+      label("Speed", 168, 108);
+      label("Direction", 614, 351);
+      for (const x of [370, 610, 850]) {
+        dot(x, 247, 15, blue);
+        dot(x, 88, 15, blue);
+      }
+      line(
+        [
+          [370, 88],
+          [438, 156],
+          [610, 88],
+          [370, 88],
+          [370, 247],
+          [438, 156],
+        ],
+        gold,
+        4,
+      );
+      dot(438, 156, 15, gold);
+      tag("Current mix", 622, 165);
+      break;
+    case "eye":
+      dot(600, 200, 278, white, 146);
+      dot(600, 200, 143, ink);
+      dot(600, 200, 126, "#297a89");
+      times(64, (i) => {
+        const a = (i * Math.PI) / 32;
+        line(
+          [69, 116 - (i % 9)].map((r) => [600 + r * Math.cos(a), 200 + r * Math.sin(a)]),
+          i % 2 ? mint : blue,
+          4,
+        );
+      });
+      dot(600, 200, 69, ink);
+      dot(667, 137, 33, white);
+      line(
+        [
+          [689, 119],
+          [826, 58],
+          [903, 58],
+        ],
+        white,
+      );
+      label("Glint", 966, 58);
+      break;
+    case "sparks":
+    case "chips":
+      times(32, (i) => {
+        const v = 110 + ((i * 43) % 178),
+          dx = (2 * (i - 16) * v) / 22;
+        trace((t) => [600 + t * dx, 339 - v * 4 * t * (1 - t)], "#ffda7338", 3);
+        const t = 0.22 + ((i * 13) % 55) / 100;
+        const x = 600 + t * dx,
+          y = 339 - v * 4 * t * (1 - t);
+        if (k === "sparks") spark(x, y, 6 + (i % 12), i % 2 ? gold : pink);
+        else
+          poly(
+            [
+              [x - 13, y],
+              [x + 13, y - 11],
+              [x + 8, y + 18],
+            ],
+            i % 2 ? dim : blue,
+          );
+      });
+      floor();
+      sprite(k === "sparks" ? "fire" : "box", 600, 308, 127);
+      break;
+    case "flip":
+      row(
+        5,
+        (x, i) => {
+          rect(x - 90, 93, 180, 180, ink, 8);
+          fade(1 - i * 0.18, () => {
+            const r = 18 + 11 * i;
+            dot(x, 183, r, white);
+            dot(x - r * 0.67, 196, r * 0.6, white);
+            dot(x + r * 0.67, 196, r * 0.6, white);
+          });
+        },
+        940,
+      );
+      arrow(140, 323, 1060, 323);
+      break;
+    case "soft":
+      row(
+        2,
+        (x, i) => {
+          const g = ctx.createLinearGradient(0, 142, 0, 257);
+          g.addColorStop(0, white);
+          g.addColorStop(1, i ? "#fffdf400" : white);
+          dot(x, 195, 136, g);
+          rect(x - 194, 257, 388, 44, dim);
+        },
+        560,
+      );
+      captions("Hard cut", "Depth fade");
+      break;
+    case "fracture":
+      row(
+        2,
+        (x, i) => {
+          const corners = [
+            [-161, -100],
+            [12, -100],
+            [161, -100],
+            [161, 78],
+            [161, 100],
+            [-73, 100],
+            [-161, 100],
+            [-161, -21],
+          ];
+          corners.forEach(([u, v], j) => {
+            const [a, b] = corners[(j + 1) % 8],
+              dx = (u + a) * i * 0.09,
+              dy = (v + b) * i * 0.1;
+            poly(
+              [
+                [x + dx, 174 + dy],
+                [x + u + dx, 174 + v + dy],
+                [x + a + dx, 174 + b + dy],
+              ],
+              i ? colors[j % 5] : blue,
+            );
+          });
+        },
+        560,
+      );
+      captions("Solid", "Separated pieces");
+      break;
+    case "rigid":
+      sprite("box", 600, 201, 254);
+      arrow(164, 143, 489, 143, gold, 9);
+      trace((t) => [600 + 183 * Math.cos(3 * t - 1.5), 201 + 170 * Math.sin(3 * t - 1.5)], mint, 7);
+      head(613, 371, 3.06, mint, 29);
+      label("Impulse", 303, 92, gold);
+      label("Rotation", 928, 217, mint);
+      break;
+    case "grip":
+      dot(600, 198, 165, "#90bfff44");
+      line(
+        [
+          [600, 48],
+          [600, 353],
+        ],
+        dim,
+      );
+      line(
+        [
+          [446, 198],
+          [751, 198],
+        ],
+        dim,
+      );
+      arrow(600, 198, 600, 70, gold);
+      arrow(600, 70, 686, 70, mint);
+      arrow(600, 198, 686, 70, white);
+      label("Braking", 339, 127, gold);
+      label("Turning", 830, 70, mint);
+      label("Grip limit", 890, 280, blue);
+      break;
+    case "squish":
+      floor();
+      row(
+        3,
+        (x, i) => {
+          const y = [148, 245, 179][i];
+          dot(x, y, i === 1 ? 122 : 82, mint, i === 1 ? 51 : 82);
+          if (i !== 1) arrow(x + 123, y + (i === 0 ? -63 : 63), x + 123, y + (i === 0 ? 63 : -63), gold);
+        },
+        703,
+      );
+      captions("Fall", "Compress", "Rebound");
+      break;
+    case "mix":
+      rect(400, 46, 400, 242, "#15152a77");
+      trace(
+        (t) => [110 + 980 * t, 94 + 155 * Math.min(1, Math.max(0, (0.28 - Math.abs(t - 0.5)) * 8))],
+        mint,
+        9,
+      );
+      times(43, (i) =>
+        rect(405 + i * 9, 129 - 43 * Math.abs(Math.sin(i * 11)), 5, 86 * Math.abs(Math.sin(i * 11)), gold),
+      );
+      label("Dialogue", 600, 67, gold);
+      label("Music", 223, 145, mint);
+      arrow(104, 333, 1096, 333);
+      break;
+    case "spline":
+    case "road":
+      {
+        const path = (t) => [103 + 994 * t, 204 + 98 * Math.sin(t * 6.28)];
+        if (k === "road") {
+          trace(path, white, 97);
+          trace(path, ink, 86);
+          for (let i = 0; i < 30; i++) line([path(i / 30), path((i + 0.5) / 30)], gold, 5);
+        } else {
+          trace(path, mint, 7);
+          for (const t of [0.125, 0.5, 0.875]) {
+            const [x, y] = path(t),
+              d = 58 * Math.cos(t * 6.28);
+            line(
+              [
+                [x - 94, y - d],
+                [x + 94, y + d],
+              ],
+              white,
+              4,
+            );
+            dot(x, y, 15, gold);
+            dot(x - 94, y - d, 9, blue);
+            dot(x + 94, y + d, 9, blue);
+          }
+        }
+      }
+      break;
+    case "frame":
+    case "lines":
+    case "value":
+      if (k !== "value") scene();
+      else {
+        rect(0, 0, 1200, 400, "#222");
+        row(9, (x, i) => rect(x - 64, 241 - (i % 4) * 41, 128, 281, "#494949"), 1064);
+        dot(600, 168, 112, "#fff");
+        ctx.filter = "grayscale(1)";
+      }
+      if (k === "lines")
+        poly(
+          [
+            [569, 199],
+            [631, 199],
+            [944, 400],
+            [256, 400],
+          ],
+          "#ffda73cf",
+        );
+      sprite("tower", 600, 146, 185);
+      if (k === "frame") row(2, (x) => sprite("tree", x, 174, 515), 838);
+      break;
+    case "palette":
+      row(3, (x, i) => {
+        ["#833747 #da6b54 #ffc283", "#263659 #3875aa #a1def1", "#bf5c38 #f89636 #ffdf7c"][i]
+          .split(" ")
+          .forEach((c, j) => rect(x - 165, 49 + 80 * j, 330, 80, c));
+      });
+      captions("Home", "Journey", "Return");
+      break;
+    case "scale":
+      floor();
+      sprite("tower", 610, 154, 332);
+      cat(422, 299, 50);
+      label("Known height", 403, 344);
+      break;
+    default:
+      throw Error("Unknown study " + k);
   }
 }
 
