@@ -1086,6 +1086,7 @@ Lens distortion|A lens can bow straight lines outward or inward, especially near
 Halation|Bright edges develop a warm reddish halo, mimicking light that scatters back through film.|%halo
 Image stability|Details hold their shape and position as the view moves. A stable horizon makes it easier to track the action.|%stable
 Temporal anti-aliasing|TAA combines samples from slightly shifted frames to smooth jagged edges. It needs to track which pixels still match.|@taa|TAA
+Jitter|Shift the projection by a fraction of a pixel each frame. Where an edge crosses a pixel, one sample may land on the object and the next on the background. TAA combines them.|:jitter|rendering subpixel jitter temporal anti-aliasing TAA
 Temporal upscaling|TAAU combines a lower-resolution frame with detail from older frames to reconstruct a larger image.|%taau|TAAU
 TSR|Unreal Engine’s Temporal Super Resolution builds a sharper, larger image over time. Where a moving player reveals a wall, TSR must reject old player pixels to avoid a ghost trail.|clock Old samples,search Reject stale pixels,pc Reconstruct|temporal super resolution
 MSAA, FXAA and SMAA|MSAA samples coverage within pixels. FXAA smooths edges in the finished image, while SMAA looks for specific edge patterns to blend.|@aa|anti-aliasing
@@ -3672,6 +3673,16 @@ function study(k) {
   const captions = (...words) =>
     row(words.length, (x, i) => label(words[i], x, 347, white, 30, 310), words.length === 2 ? 560 : 740);
   switch (k) {
+    case "jitter":
+      row(3, (x, i) => {
+        rect(x - 109, 58, 218, 218, dim);
+        rect(x - 104, 63, 208, 208, ink);
+        poly([[x - 104, 63], [x + 104, 271], [x - 104, 271]], blue);
+        if (i !== 1) dot(x - 45, 197, 14, gold);
+        if (i !== 0) dot(x + 39, 129, 14, pink);
+      }, 740);
+      captions("Frame 1", "Frame 2", "Same pixel");
+      break;
     case "parallel":
       floor();
       row(6, (x) => arrow(x - 80, 54, x + 80, 289, gold));
