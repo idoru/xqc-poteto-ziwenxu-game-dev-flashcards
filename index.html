@@ -928,6 +928,7 @@ Russian roulette|Randomly end some light paths. Give the surviving paths more we
 Light and reflection probes|Light probes store local illumination for shading. Reflection probes capture the surrounding view for shiny surfaces.|=sun Local light,camera Surroundings
 Image-based lighting|Use a panorama to light the scene. A high dynamic range image (HDRI) can keep the sun much brighter than the surrounding sky, producing strong highlights even on a small reflection.|*3 Mirror,4 Brushed metal,20 Gold|IBL HDRI environment lighting
 Area lights|A light source with visible size illuminates an object from several angles, creating soft shadow edges.|^area
+Light shapes|A point light shines in all directions from one spot. A spotlight limits the beam to a cone. A rect light spreads the source across a panel, one shape an area light can take.|=lamp Point · all sides,eye Spot · cone,sign Rect · panel|point lights spot lights rectangular area lights
 Photometric lights|An IES profile records how much light a real fixture emits in each direction, letting a renderer reproduce its beam.|^ies|IES profiles
 Tiled and clustered lighting|Group lights by the screen regions they affect. Clusters also split by depth so a surface can skip more irrelevant lights.|^tile|light clustering
 Emissive surfaces|A material can produce its own light. With the right lighting system, a glowing sign also illuminates the wall around it.|*0 Reflected light,21 Emissive
