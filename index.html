@@ -910,7 +910,7 @@ Memory pools|Reserve a set of reusable objects ahead of time. A particle effect 
 Dynamic resolution|Lower the internal pixel count when the GPU gets busy, then upscale the picture to fit the display.|%resolution|upscaling
 Variable rate shading|The GPU can share one shading result across several pixels in low-detail areas and keep full detail where it matters.|%vrs|VRS
 Profiling|Timers reveal where the frame goes. Measuring individual GPU passes shows which effects cost the most time.|!profile|GPU timers
-Overdraw|Drawing several overlapping surfaces can shade the same pixel repeatedly, even when only the last layer shows.|@overdraw
+Overdraw|Overlapping surfaces can shade a pixel repeatedly. Draw opaque objects front to back so early depth tests can skip hidden work. Trim empty borders from particle quads.|@overdraw|overdraw reduction
 Thermal throttling|A hot device lowers its clock speed to cool down. A game can run smoothly at first and slow down after several minutes.|~heat Clock speed
 Bindless rendering|Let shaders choose resources by index from a large table. Many objects can then use different textures without the CPU rebinding each one before a draw.|map Texture table,gear Material index,pc Sample texture|bindless resources
 Render graph|Describe which resources each rendering pass reads and writes. The engine can order dependent work and reuse memory after the last reader finishes.|camera Depth pass,eye Occlusion pass,lamp Lighting pass|frame graph
