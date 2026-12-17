@@ -914,6 +914,7 @@ Global illumination|Light bounces off surfaces and lights other objects. A red w
 Multi-bounce GI|Light reflects more than once, carrying color and brightness deeper into spaces that direct light can’t reach.|^multi
 Path tracing|Trace many possible paths from the camera through the scene and average their light contributions to form a picture.|^path
 Ray tracing|Follow a line through a 3D scene to find what it hits. Specialized hardware can speed up these intersection tests.|^trace|hardware ray queries
+Ray queries|With inline ray tracing, a pixel or compute shader can test a ray and use the result right there. A pixel can check for blockers up to a lamp before adding its light.|gear Surface shader,search Test ray,lamp Light visible?|inline ray tracing
 BVH, BLAS and TLAS|A hierarchy of bounding boxes helps rays skip whole groups. A BLAS groups geometry inside a model, and a TLAS groups model instances.|@bvh|bounding volume hierarchy
 Radiance and irradiance caches|Save lighting samples for reuse. Radiance records light by direction, while irradiance combines light arriving across a surface’s hemisphere.|^cache
 Irradiance volumes|Probes fill a 3D region with lighting samples. As a character moves, each surface blends nearby readings for its facing direction to shade smoothly between probes.|home Probe grid,gear Blend probes,cat Moving object|irradiance volume
