@@ -1080,6 +1080,7 @@ Mipmapping|Store progressively smaller copies of a texture. Using a smaller copy
 Anisotropic filtering|Sample a texture along the direction it stretches in the view. Roads stay sharper as they recede toward the horizon.|@filter
 Temporal stability|A detail should keep a consistent brightness across frames. Rapid changes between light and dark look like flicker.|~flicker Brightness|flicker
 Blue noise and dithering|A fine pattern of tiny variations hides visible color bands in a gradient. Blue noise avoids distracting clumps.|@dither
+Blue noise sampling|Give neighboring pixels different sample positions on a light using a blue noise pattern. With very few shadow rays, this can break up broad blotches into finer grain.|lamp Area light,gear Vary ray positions,eye Fine grain
 NRD-style denoising|NVIDIA Real-Time Denoisers use depth, surface direction, roughness and motion to decide which nearby or past ray samples can safely smooth a noisy pixel.|=map Surface data,clock Past samples,eye Cleaner image|NRD denoising
 EV100 exposure|EV100 expresses a camera exposure setting relative to ISO 100. Raise it by one stop and the same scene contributes half as much light to the image.|:ev|exposure value
 Local exposure|Adjust brightness by region so a dark interior and a sunlit window both retain detail. Too much correction can leave halos along the window frame.|=home Lift interior,sun Hold bright sky
