@@ -898,6 +898,7 @@ Streaming|Load nearby parts of the world as you travel and release distant ones 
 Texture streaming|Keep a coarse mip level ready. As a sign fills more of the screen, load finer levels so the lettering clears up. Evict unneeded detail when memory gets tight.|sign Coarse mip,folder Load finer mip,eye Read the sign
 Asset compression|Encode textures and meshes in fewer bytes. Smaller assets take less space and can travel faster from storage to memory.|mountain Source mesh,gear Compress,folder Smaller file|texture mesh
 Shader precompilation|Prepare GPU programs and cache pipeline settings ahead of time so a new effect won’t interrupt play while it compiles.|gear Compile early,folder Pipeline cache,fire First use|pipeline cache
+Shader caching|Store compiled shader code under a key made from its source, options and target. A matching request can reuse the result. Editing an included file can force a fresh build.|search Check key,folder Cache hit,pc Reuse shader
 Shader permutations|Each combination of optional features can require a different version of the same shader. Two on/off switches can produce four versions.|@perm
 Register pressure|Each running thread needs fast local storage. Using more registers per thread can reduce occupancy, the number of groups the GPU can keep active.|@register|occupancy
 Async compute|The GPU can overlap computation with drawing when the jobs use different resources and neither needs the other’s result.|!async
