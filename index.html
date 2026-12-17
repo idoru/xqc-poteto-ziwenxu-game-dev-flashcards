@@ -1038,7 +1038,7 @@ Hybrid reflections|Try screen data first, trace rays for missing parts, then fal
 Hi-Z SSR|Follow a reflection across a pyramid of depth images. Skip empty regions in large steps and switch to finer pixels near a possible hit.|map Coarse depth,search Refine hit,eye Reflection|hierarchical Z screen space reflections
 Stochastic SSR|Vary the reflection ray direction across pixels and frames to sample a rough surface. Combining the noisy results produces a soft reflection.|*3 Smooth mirror,4 Rough reflection|stochastic screen space reflections
 #Sky, air and water
-Atmospheric scattering|Air scatters more blue light across the sky. At sunset, sunlight travels farther through air and reaches you in warmer colors.|%sky|physically based sky
+Atmospheric scattering|Air molecules scatter blue light more strongly than red. This Rayleigh scattering makes clear skies blue and leaves the direct sun warmer after a long path through air at sunset.|%sky|physically based sky Rayleigh scattering
 Aerial perspective|Distant objects lose contrast and take on the color of the air between you and them. Far mountains look pale blue.|%distance
 Volumetric fog|Light scatters inside a 3D volume of air. A renderer can divide that volume into camera-aligned cells called froxels.|%fog|froxels
 Light shafts|Beams appear when mist or dust scatters sunlight passing through gaps in clouds or trees.|%rays|god rays
