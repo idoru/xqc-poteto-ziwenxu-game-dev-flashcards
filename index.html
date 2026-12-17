@@ -1129,6 +1129,7 @@ Wind animation|Layer a slow trunk sway with faster branch movement and small, qu
 Vertex wind|Paint a bend weight on each vertex of a plant. A vertex shader scales the wind offset by that weight, keeping roots fixed while the tips swing through a wide arc.|=tree Root · zero weight,leaf Tip · full weight
 Wind system|Store wind speed and direction across the world. As a gust travels, grass and smoke sample the field at their own positions. A heavy branch responds more slowly than a leaf.|=tree Sway,leaf Flutter,cloud Drift
 Grass blades|Narrow, tapered strips catch light and bend independently, giving a meadow depth even at ground level.|@grass
+Grass instancing|Draw many copies of one grass clump together. Vary position, rotation and tint per instance to break up repetition. Overlapping blades can still shade the same pixel many times.|leaf One clump,map Instance data,gear Draw copies
 Procedural scattering|Rules place many objects across a landscape. Random spacing, size and rotation keep the pattern from looking regular.|@scatter
 Biome rules|Local conditions determine what grows where. Wet ground might support reeds while exposed rock stays nearly bare.|@biome|ecotope
 Tree growth models|L-systems repeat branching instructions. Space colonization grows branches toward nearby points in open space.|@growth|space colonization L-systems
