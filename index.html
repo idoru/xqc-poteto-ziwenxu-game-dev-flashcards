@@ -926,7 +926,7 @@ Importance sampling|Spend more samples on directions likely to contribute more l
 Next-event estimation|At a surface hit, explicitly sample a light and check the path to it. This helps find small lights that random bounces often miss.|^next
 Russian roulette|Randomly end some light paths. Give the surviving paths more weight so the average stays correct while tracing fewer bounces.|^roulette
 Light and reflection probes|Light probes store local illumination for shading. Reflection probes capture the surrounding view for shiny surfaces.|=sun Local light,camera Surroundings
-Image-based lighting|Use a panoramic image of the surroundings as a light source. Bright areas in the image create matching highlights on objects.|*3 Mirror,4 Brushed metal,20 Gold|IBL
+Image-based lighting|Use a panorama to light the scene. A high dynamic range image (HDRI) can keep the sun much brighter than the surrounding sky, producing strong highlights even on a small reflection.|*3 Mirror,4 Brushed metal,20 Gold|IBL HDRI environment lighting
 Area lights|A light source with visible size illuminates an object from several angles, creating soft shadow edges.|^area
 Photometric lights|An IES profile records how much light a real fixture emits in each direction, letting a renderer reproduce its beam.|^ies|IES profiles
 Tiled and clustered lighting|Group lights by the screen regions they affect. Clusters also split by depth so a surface can skip more irrelevant lights.|^tile|light clustering
