@@ -887,6 +887,7 @@ Indirect draws|The GPU reads draw counts and offsets from a memory buffer, so it
 Level of detail|Distant objects use simpler models because you can’t see their smallest features.|@lod|LOD
 Hierarchical LOD|At a distance, a single simplified model can stand in for a whole group of objects, such as a city block.|@hlod|HLOD hierarchical level of detail
 Impostors|A flat image stands in for a distant 3D object. A forest can look full even when most trees are pictures.|@impostor
+Billboards|A billboard turns a flat image toward the camera. A smoke puff can face you from any angle, while a tree may turn only around its trunk to stay upright.|camera View direction,gear Turn plane,tree Tree image
 Culling|Skip objects outside the camera’s view, hidden behind others, too far away or too small to matter.|@cull|frustum occlusion distance small-object
 Hierarchical Z-buffer|A pyramid of depth images lets the GPU check a large region at once to see if a nearer surface hides an object.|@hzb|HZB
 Streaming|Load nearby parts of the world as you travel and release distant ones to keep memory use under control.|@stream
