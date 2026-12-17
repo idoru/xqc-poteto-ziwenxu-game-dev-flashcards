@@ -998,6 +998,7 @@ Albedo and base color|Base color leaves out highlights and shadows. On painted w
 Roughness maps|A texture controls how widely reflections spread across a surface. A worn handle can have a crisp reflection on the polished grip and blurry reflections along its rough edges.|*3 Low roughness,4 High roughness
 Normal mapping|A texture changes the direction each point appears to face. Light reveals bumps while the model’s outline stays smooth.|*11 Apparent relief
 Detail normal maps|Tile fine grain over a leather seat’s broad folds. Orient the detail normals relative to the main normal at each point so the grain follows the folds as light moves.|*11 Broad relief,13 Fine grain
+Height maps|Each texel stores one elevation relative to a chosen level. A shader can use those values to shift texture samples for apparent depth or move vertices for actual relief.|map Height texture,gear Displace,mountain Relief
 Parallax occlusion mapping|Trace into a height texture to shift surface details as the view changes. Raised parts can hide lower ones without adding geometry.|^pom|POM
 Displacement and tessellation|Tessellation adds smaller triangles. Displacement moves their vertices, so raised details can change the actual silhouette.|*11 Shading only,12 Raised geometry
 Detail maps|A second, finely scaled texture adds close-up features like pores or scratches to a larger surface.|*13 Leather grain,14 Wood grain
