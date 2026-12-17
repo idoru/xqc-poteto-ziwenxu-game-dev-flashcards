@@ -996,6 +996,7 @@ Fresnel|Most surfaces reflect more light when viewed at a grazing angle. Look fo
 Roughness and metalness|Roughness controls how broad reflections look. Metalness tells the shader whether the base color tints reflections or diffuse light.|*1 Plastic,3 Smooth metal,4 Rough metal
 Albedo and base color|Base color leaves out highlights and shadows. On painted wood it describes diffuse reflectance (albedo). On bare copper it tints the mirror-like reflection.|*14 Wood · diffuse,20 Gold · reflection|albedo base color
 Normal mapping|A texture changes the direction each point appears to face. Light reveals bumps while the model’s outline stays smooth.|*11 Apparent relief
+Detail normal maps|Tile fine grain over a leather seat’s broad folds. Orient the detail normals relative to the main normal at each point so the grain follows the folds as light moves.|*11 Broad relief,13 Fine grain
 Parallax occlusion mapping|Trace into a height texture to shift surface details as the view changes. Raised parts can hide lower ones without adding geometry.|^pom|POM
 Displacement and tessellation|Tessellation adds smaller triangles. Displacement moves their vertices, so raised details can change the actual silhouette.|*11 Shading only,12 Raised geometry
 Detail maps|A second, finely scaled texture adds close-up features like pores or scratches to a larger surface.|*13 Leather grain,14 Wood grain
