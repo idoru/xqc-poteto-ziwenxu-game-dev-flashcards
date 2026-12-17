@@ -885,6 +885,7 @@ Instancing and batching|Instancing draws many copies of one mesh. Batching group
 GPU-driven rendering|The graphics processor decides which objects to draw and prepares the commands, reducing work for the CPU.|pc GPU checks scene,eye Visible objects,tree Draw
 Indirect draws|The GPU reads draw counts and offsets from a memory buffer, so it can use results another GPU task just produced.|gear Count objects,folder Store count,pc Draw from buffer
 Level of detail|Distant objects use simpler models because you can’t see their smallest features.|@lod|LOD
+Mesh simplification|Collapse an edge by merging its endpoints. Favor changes that barely alter the shape, removing triangles from flat walls before touching a tower’s distinctive outline.|mountain Dense mesh,gear Reduce triangles,mountain Coarser mesh
 Hierarchical LOD|At a distance, a single simplified model can stand in for a whole group of objects, such as a city block.|@hlod|HLOD hierarchical level of detail
 Impostors|A flat image stands in for a distant 3D object. A forest can look full even when most trees are pictures.|@impostor
 Billboards|A billboard turns a flat image toward the camera. A smoke puff can face you from any angle, while a tree may turn only around its trunk to stay upright.|camera View direction,gear Turn plane,tree Tree image
