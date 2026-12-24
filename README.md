@@ -16,7 +16,7 @@ Edit the source on `main`. Run `node build.mjs` with Node.js 24 to create `Game 
 
 For a local preview, set `HOST` to the intended interface and optionally `PORT` and `PREVIEW_HOSTNAME` before running `node serve.mjs`. The preview serves only the browser source and assets.
 
-Pushing to `main` runs [Publish flashcards](.github/workflows/publish.yml). If the build changes, the workflow commits the standalone deck as `index.html` on `gh-pages` and requests a Pages build. GitHub Pages serves the root of that branch. To retry publication, run the workflow manually from `main` in the Actions tab.
+Pushing to `main` runs [Publish flashcards](.github/workflows/publish.yml). If the build changes, the workflow commits the standalone deck as `index.html` on `gh-pages` and requests a Pages build if one hasn’t started. GitHub Pages serves the root of that branch. To retry publication, run the workflow manually from `main` in the Actions tab.
 
 ## Technical references
 

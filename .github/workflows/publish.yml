@@ -42,6 +42,7 @@ jobs:
           path: public
 
       - name: Update gh-pages
+        id: update
         run: |
           source_commit=$(git rev-parse --short HEAD)
           cp "Game Dev Deck.html" public/index.html
@@ -55,11 +56,20 @@ jobs:
             git push origin HEAD:gh-pages
             echo "published=true" >> "$GITHUB_OUTPUT"
           fi
-        id: update
 
-      # A push authenticated with GITHUB_TOKEN does not trigger Pages by itself.
-      - name: Request Pages build
+      # Some GITHUB_TOKEN pushes need an explicit build. Avoid canceling
+      # an automatic Pages run for the same commit with a duplicate request.
+      - name: Request Pages build if needed
         if: steps.update.outputs.published == 'true' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            sleep 5
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq 'select(.status != "errored") | .commit')
+            if [[ "$latest" == "$(git -C public rev-parse HEAD)" ]]; then
+              echo "Pages already picked up this commit."
+              exit 0
+            fi
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
