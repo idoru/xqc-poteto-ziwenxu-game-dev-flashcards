@@ -1,0 +1,65 @@
+name: Publish flashcards
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish-flashcards
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out current main
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+
+      - name: Build standalone deck
+        run: |
+          node --check cards.js
+          node --check art.js
+          node --check app.js
+          node build.mjs
+
+      - name: Check out published branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: gh-pages
+          path: public
+
+      - name: Update gh-pages
+        run: |
+          source_commit=$(git rev-parse --short HEAD)
+          cp "Game Dev Deck.html" public/index.html
+          touch public/.nojekyll
+          cd public
+          git add index.html .nojekyll
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Publish deck from $source_commit"
+            git push origin HEAD:gh-pages
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+        id: update
+
+      # A push authenticated with GITHUB_TOKEN does not trigger Pages by itself.
+      - name: Request Pages build
+        if: steps.update.outputs.published == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
